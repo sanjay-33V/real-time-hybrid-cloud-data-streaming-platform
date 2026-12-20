@@ -1,0 +1,7 @@
+generator:
+  count: 10
+  interval_seconds: 1
+  output_file: data/sample/transactions.jsonl
+  invalid_rate: 0.0
+  seed: 42
+  currency: INR
