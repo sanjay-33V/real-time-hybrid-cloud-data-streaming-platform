@@ -31,8 +31,8 @@ def main():
 
     logger.info("Project: %s", project["name"])
     logger.info("Environment: %s", project["environment"])
-    logger.info("Data Engineering: 70%%")
-    logger.info("Cloud Engineering: 30%%")
+    logger.info("Data Engineering: 70%")
+    logger.info("Cloud Engineering: 30%")
     logger.info("Configuration loaded successfully")
 
     print("\nPROJECT FOUNDATION: HEALTHY")
