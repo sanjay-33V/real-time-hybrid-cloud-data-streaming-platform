@@ -1,0 +1,27 @@
+project:
+  name: real-time-hybrid-cloud-data-streaming-platform
+  environment: development
+
+architecture:
+  data_engineering_percentage: 70
+  cloud_engineering_percentage: 30
+
+streaming:
+  platform: apache-kafka
+  enabled: false
+
+storage:
+  format: parquet
+  architecture: medallion
+
+layers:
+  bronze: raw
+  silver: cleaned
+  gold: analytics_ready
+
+database:
+  type: postgresql
+
+cloud:
+  strategy: hybrid
+  development_mode: local_first
