@@ -8,6 +8,8 @@ from pathlib import Path
 
 import yaml
 
+from src.validation.schema_registry import validate_schema_fields
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CONFIG_FILE = PROJECT_ROOT / "config" / "generator_config.yaml"
 
@@ -40,6 +42,8 @@ TRANSACTION_STATUSES = [
     "PENDING",
 ]
 
+DEVICE_TYPES = ["MOBILE", "DESKTOP", "TABLET"]
+
 REQUIRED_FIELDS = {
     "event_id",
     "transaction_id",
@@ -64,7 +68,7 @@ def load_config():
     return config["generator"]
 
 
-def generate_transaction(rng=None, currency="INR"):
+def generate_transaction(rng=None, currency="INR", schema_version="1.0"):
     """Generate one synthetic transaction event."""
 
     if rng is None:
@@ -86,9 +90,13 @@ def generate_transaction(rng=None, currency="INR"):
         ),
         "status": rng.choice(TRANSACTION_STATUSES),
         "source": "synthetic-transaction-generator",
-        "schema_version": "1.0",
+        "schema_version": schema_version,
     }
 
+    if schema_version == "2.0":
+        event["device_type"] = rng.choice(DEVICE_TYPES)
+
+    validate_schema_fields(event)
     return event
 
 
@@ -105,7 +113,9 @@ def validate_transaction_event(event):
             f"Missing required fields: {sorted(missing_fields)}"
         )
 
-    if not isinstance(event["amount"], (int, float)):
+    validate_schema_fields(event)
+
+    if isinstance(event["amount"], bool) or not isinstance(event["amount"], (int, float)):
         raise TypeError("Transaction amount must be numeric")
 
     if event["amount"] <= 0:
@@ -164,6 +174,7 @@ def run_generator(
     invalid_rate,
     seed,
     currency="INR",
+    schema_version="1.0",
 ):
     """Generate events and save them as JSON Lines."""
 
@@ -193,6 +204,7 @@ def run_generator(
             event = generate_transaction(
                 rng=rng,
                 currency=currency,
+                schema_version=schema_version,
             )
 
             if rng.random() < invalid_rate:
@@ -225,6 +237,7 @@ def main():
     parser.add_argument("--output", type=str, default=None)
     parser.add_argument("--invalid-rate", type=float, default=None)
     parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--schema-version", choices=["1.0", "2.0"], default=None)
 
     args = parser.parse_args()
 
@@ -247,11 +260,13 @@ def main():
         else args.invalid_rate
     )
     seed = config["seed"] if args.seed is None else args.seed
+    schema_version = config.get("schema_version", "1.0") if args.schema_version is None else args.schema_version
 
     print("Starting transaction event generator...")
     print(f"Events requested: {count}")
     print(f"Interval: {interval} seconds")
     print(f"Invalid event rate: {invalid_rate}")
+    print(f"Schema version: {schema_version}")
     print(f"Output file: {output}")
     print("-" * 50)
 
@@ -262,6 +277,7 @@ def main():
         invalid_rate=invalid_rate,
         seed=seed,
         currency=config["currency"],
+        schema_version=schema_version,
     )
 
     print("-" * 50)

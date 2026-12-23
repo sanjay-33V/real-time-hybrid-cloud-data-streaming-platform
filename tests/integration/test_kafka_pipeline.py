@@ -118,7 +118,7 @@ def test_producer_publishes_transactions(monkeypatch):
     monkeypatch.setattr(
         kafka_producer,
         "generate_transaction",
-        lambda rng, currency: make_transaction(),
+        lambda rng, currency, schema_version='1.0': make_transaction(),
     )
 
     published, failed = kafka_producer.publish_transactions(

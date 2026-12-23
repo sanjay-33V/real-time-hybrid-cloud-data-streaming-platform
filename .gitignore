@@ -55,3 +55,25 @@ infrastructure/monitoring/.env.monitoring
 
 # Grafana SMTP credentials - never commit
 grafana-smtp-values.yaml
+/infrastructure/monitoring/alertmanager/alertmanager.yml
+
+# Airflow runtime
+airflow-logs/
+airflow-state/
+
+# Generated lineage and data quality results
+data/lineage/*
+data/quality/*
+
+# Spark runtime, checkpoints and generated outputs
+data/spark/*
+.sparkStaging/
+spark-warehouse/
+
+# Temporary backup files
+*.backup
+*.phase*
+*.before_manifest_fix
+
+# Generated authentication files
+*.generated

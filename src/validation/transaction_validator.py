@@ -1,33 +1,16 @@
 from datetime import datetime
 
-REQUIRED_FIELDS = {
-    "event_id",
-    "transaction_id",
-    "customer_id",
-    "amount",
-    "currency",
-    "transaction_type",
-    "merchant",
-    "payment_method",
-    "event_timestamp",
-    "status",
-    "source",
-    "schema_version",
-}
+from src.validation.schema_registry import validate_schema_fields
 
 
 def validate_transaction(event: dict) -> None:
-    """Validate a transaction event before stream processing."""
+    """Validate a transaction against its schema and business rules."""
 
     if not isinstance(event, dict):
         raise TypeError("Transaction must be a dictionary")
 
-    missing_fields = REQUIRED_FIELDS - event.keys()
-
-    if missing_fields:
-        raise ValueError(
-            f"Missing required fields: {sorted(missing_fields)}"
-        )
+    # Validate schema version and required fields first.
+    validate_schema_fields(event)
 
     if isinstance(event["amount"], bool) or not isinstance(
         event["amount"], (int, float)
@@ -45,8 +28,10 @@ def validate_transaction(event: dict) -> None:
         raise ValueError("Only INR transactions are supported")
 
     try:
-        datetime.fromisoformat(event["event_timestamp"])
-    except (ValueError, TypeError):
+        datetime.fromisoformat(
+            event["event_timestamp"].replace("Z", "+00:00")
+        )
+    except (ValueError, TypeError, AttributeError):
         raise ValueError("Invalid transaction timestamp") from None
 
     if event["status"] not in {"SUCCESS", "FAILED", "PENDING"}:

@@ -5,3 +5,4 @@ generator:
   invalid_rate: 0.0
   seed: 42
   currency: INR
+  schema_version: "1.0"

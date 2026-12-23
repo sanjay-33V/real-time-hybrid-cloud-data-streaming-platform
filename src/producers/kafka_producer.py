@@ -49,6 +49,7 @@ def publish_transactions(
     currency="INR",
     bootstrap_servers=DEFAULT_BOOTSTRAP_SERVERS,
     topic=DEFAULT_TOPIC,
+    schema_version="1.0",
 ):
     """Generate, validate and publish transactions to Kafka."""
 
@@ -75,6 +76,7 @@ def publish_transactions(
             event = generate_transaction(
                 rng=rng,
                 currency=currency,
+                schema_version=schema_version,
             )
 
             try:
@@ -130,6 +132,7 @@ def main():
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--bootstrap-servers", default=DEFAULT_BOOTSTRAP_SERVERS)
     parser.add_argument("--topic", default=DEFAULT_TOPIC)
+    parser.add_argument("--schema-version", choices=["1.0", "2.0"], default=None)
 
     args = parser.parse_args()
 
@@ -143,6 +146,7 @@ def main():
 
     seed = config["seed"] if args.seed is None else args.seed
     currency = config.get("currency", "INR")
+    schema_version = config.get("schema_version", "1.0") if args.schema_version is None else args.schema_version
 
     publish_transactions(
         count=count,
@@ -151,6 +155,7 @@ def main():
         currency=currency,
         bootstrap_servers=args.bootstrap_servers,
         topic=args.topic,
+        schema_version=schema_version,
     )
 
 

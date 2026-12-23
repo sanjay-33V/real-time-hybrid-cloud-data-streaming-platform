@@ -1,0 +1,128 @@
+services:
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: hybrid-prometheus
+    restart: unless-stopped
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    ports:
+      - "9090:9090"
+
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus_data:/prometheus
+
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=15d"
+
+    depends_on:
+      - blackbox-exporter
+      - node-exporter
+
+    mem_limit: 1g
+    cpus: 1.0
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    container_name: hybrid-alertmanager
+    restart: unless-stopped
+
+    ports:
+      - "9093:9093"
+
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+
+    command:
+      - "--config.file=/etc/alertmanager/alertmanager.yml"
+      - "--storage.path=/alertmanager"
+
+    mem_limit: 256m
+    cpus: 0.5
+
+  grafana:
+    image: grafana/grafana:12.3.1
+    container_name: hybrid-grafana
+    restart: unless-stopped
+
+    ports:
+      - "3000:3000"
+
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set it in .env.monitoring}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SMTP_ENABLED: "true"
+      GF_SMTP_HOST: smtp.gmail.com:587
+      GF_SMTP_USER: ${GMAIL_ADDRESS:?Set GMAIL_ADDRESS in .env.monitoring}
+      GF_SMTP_PASSWORD: ${GMAIL_APP_PASSWORD:?Set GMAIL_APP_PASSWORD in .env.monitoring}
+      GF_SMTP_FROM_ADDRESS: ${GMAIL_ADDRESS:?Set GMAIL_ADDRESS in .env.monitoring}
+      GF_SMTP_FROM_NAME: "Grafana Monitoring"
+      GF_SMTP_STARTTLS_POLICY: Mandatory
+
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+    depends_on:
+      - prometheus
+
+    mem_limit: 1g
+    cpus: 1.0
+
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.27.0
+    container_name: hybrid-blackbox-exporter
+    restart: unless-stopped
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    volumes:
+      - ./blackbox/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+
+    command:
+      - "--config.file=/etc/blackbox_exporter/config.yml"
+
+    expose:
+      - "9115"
+
+    mem_limit: 256m
+    cpus: 0.5
+
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    container_name: hybrid-node-exporter
+    restart: unless-stopped
+
+    pid: host
+
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+
+    command:
+      - "--path.procfs=/host/proc"
+      - "--path.sysfs=/host/sys"
+      - "--path.rootfs=/rootfs"
+      - "--no-collector.filesystem"
+      - "--no-collector.netstat"
+      - "--no-collector.softnet"
+
+    ports:
+      - "9100:9100"
+
+    mem_limit: 256m
+    cpus: 0.5
+
+volumes:
+  prometheus_data:
+  grafana_data:
