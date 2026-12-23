@@ -1,21 +1,20 @@
 import argparse
 import json
 import math
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import (
     col,
     count,
-    countDistinct,
     current_timestamp,
-    round as spark_round,
-    sum as spark_sum,
     to_date,
     to_timestamp,
     when,
 )
+from pyspark.sql.functions import round as spark_round
+from pyspark.sql.functions import sum as spark_sum
 
 PROJECT_ROOT = Path(
     "/home/sanju/real-time-hybrid-cloud-data-streaming-platform"
@@ -391,7 +390,7 @@ def main():
             "run_key": run_key,
             "input_file": str(input_path),
             "checked_at_utc": datetime.now(
-                timezone.utc
+                UTC
             ).isoformat(),
             "overall_status": overall,
             "input_records": source_count,

@@ -1,10 +1,11 @@
-from pathlib import Path
 import json
 import math
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from pathlib import Path
 
 from pyspark.sql import SparkSession
-from pyspark.sql.functions import col, count, countDistinct, sum as spark_sum, when
+from pyspark.sql.functions import col, count, when
+from pyspark.sql.functions import sum as spark_sum
 
 PROJECT_ROOT = Path("/home/sanju/real-time-hybrid-cloud-data-streaming-platform")
 
@@ -216,7 +217,7 @@ try:
     overall_status = "PASS" if not failed_checks else "FAIL"
 
     report = {
-        "checked_at_utc": datetime.now(timezone.utc).isoformat(),
+        "checked_at_utc": datetime.now(UTC).isoformat(),
         "overall_status": overall_status,
         "silver_records": silver_count,
         "checks_passed": len(checks) - len(failed_checks),

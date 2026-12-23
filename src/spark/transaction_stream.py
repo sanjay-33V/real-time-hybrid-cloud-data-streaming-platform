@@ -1,14 +1,14 @@
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import (
     col,
-    from_json,
     current_timestamp,
+    from_json,
 )
 from pyspark.sql.types import (
-    StructType,
-    StructField,
-    StringType,
     DoubleType,
+    StringType,
+    StructField,
+    StructType,
 )
 
 PROJECT_ROOT = "/home/sanju/real-time-hybrid-cloud-data-streaming-platform"

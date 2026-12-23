@@ -29,7 +29,7 @@ def validate_transaction(event: dict) -> None:
 
     try:
         datetime.fromisoformat(
-            event["event_timestamp"].replace("Z", "+00:00")
+            event["event_timestamp"]
         )
     except (ValueError, TypeError, AttributeError):
         raise ValueError("Invalid transaction timestamp") from None

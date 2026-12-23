@@ -1,11 +1,9 @@
 import json
-import os
 import re
 import subprocess
-import sys
+from hmac import compare_digest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-from hmac import compare_digest
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 TOKEN_FILE = PROJECT_ROOT / ".env.spark-runner"
@@ -166,7 +164,7 @@ class SparkRunnerHandler(BaseHTTPRequestHandler):
                 "error": "Spark job exceeded the execution timeout",
             })
 
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             print(f"Spark runner error: {exc}", flush=True)
             self.send_json(500, {
                 "run_key": run_key,

@@ -38,7 +38,7 @@ def get_schema_definition(schema_version: str) -> dict:
     """Return the schema definition for a supported version."""
 
     if not isinstance(schema_version, str):
-        raise ValueError("Schema version must be a string")
+        raise TypeError("Schema version must be a string")
 
     schema = SCHEMA_REGISTRY.get(schema_version)
 

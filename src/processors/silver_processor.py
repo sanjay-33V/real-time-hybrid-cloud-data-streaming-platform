@@ -7,8 +7,8 @@ from src.storage.data_lake import (
     write_jsonl,
 )
 from src.transformations.transaction_transformer import transform_transaction
-from src.validation.transaction_validator import validate_transaction
 from src.validation.data_quality import build_quality_report
+from src.validation.transaction_validator import validate_transaction
 
 
 def process_bronze_to_silver(
