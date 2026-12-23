@@ -88,3 +88,38 @@ Run automated tests:
 ## License
 
 MIT License
+
+## Monitoring and Observability
+
+The platform includes a local Kubernetes monitoring and logging stack.
+
+### Monitoring Stack
+
+- **Prometheus:** Collects application and Kubernetes metrics.
+- **Grafana:** Provides monitoring dashboards and alerting.
+- **Loki:** Aggregates and stores microservice logs.
+- **Grafana Alloy:** Collects Kubernetes container logs.
+- **kube-state-metrics:** Exposes Kubernetes deployment health metrics.
+- **Gmail:** Receives Grafana email alerts.
+
+### Dashboards
+
+1. Microservices Health Monitoring
+2. Logs
+
+### Features
+
+- Real-time microservice health monitoring.
+- Centralized logging for User, Product and Order services.
+- Application error and log-volume monitoring.
+- Microservice failure detection.
+- Email alert notifications.
+- Recovery verification.
+
+### Documentation
+
+- [Monitoring and Observability Guide](docs/monitoring/README.md)
+- [Monitoring Architecture Diagram](docs/monitoring/architecture.mmd)
+
+The monitoring stack runs locally using open-source tools,
+without requiring paid cloud monitoring services.

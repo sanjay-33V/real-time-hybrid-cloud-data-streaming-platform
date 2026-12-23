@@ -1,0 +1,29 @@
+flowchart TB
+    subgraph K8S["Kubernetes - Minikube"]
+        U["User Service"]
+        P["Product Service"]
+        O["Order Service"]
+        KSM["kube-state-metrics"]
+    end
+
+    subgraph MON["Monitoring Stack"]
+        PR["Prometheus"]
+        AL["Grafana Alloy"]
+        LO["Loki"]
+        GR["Grafana"]
+    end
+
+    U -->|"Metrics /metrics"| PR
+    P -->|"Metrics /metrics"| PR
+    O -->|"Metrics /metrics"| PR
+    KSM -->|"Deployment Metrics"| PR
+
+    U -->|"Container Logs"| AL
+    P -->|"Container Logs"| AL
+    O -->|"Container Logs"| AL
+    AL -->|"Push Logs"| LO
+
+    PR -->|"Metrics Queries"| GR
+    LO -->|"Log Queries"| GR
+
+    GR -->|"Email Alerts"| GM["Gmail"]

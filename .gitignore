@@ -50,3 +50,8 @@ htmlcov/
 
 # Jupyter
 .ipynb_checkpoints/
+infrastructure/monitoring/.env.monitoring
+infrastructure/monitoring/.env.monitoring
+
+# Grafana SMTP credentials - never commit
+grafana-smtp-values.yaml
